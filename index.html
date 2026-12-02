@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cross Me — Bridge Crossing Challenge</title>
+  <meta name="description" content="A queue and stack puzzle game: help seven people cross a fragile bridge." />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <main class="app">
+
+    <!-- ============================= HOME ============================= -->
+    <section id="homeScreen" class="screen screen--home">
+      <div class="home">
+        <p class="home__eyebrow">Data Structure Arcade · Game 5</p>
+        <h1 class="home__title">Cross <span>Me</span></h1>
+        <p class="home__subtitle">Bridge Crossing Challenge</p>
+        <p class="home__lead">
+          Seven friends are stuck on the left bank of a creaky old bridge.
+          Get everybody across using a <strong>queue</strong> (FIFO) and a
+          <strong>stack</strong> (LIFO) — and keep an eye on the bridge health.
+        </p>
+
+        <button id="playBtn" class="btn btn--play" type="button">
+          <span>Play</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6L19 12z" /></svg>
+        </button>
+
+        <ul class="home__rules">
+          <li>
+            <span class="rule-dot rule-dot--queue"></span>
+            <p><strong>Queue · FIFO</strong><br />P1 is at the front of the line. Each crossing is a DEQUEUE from the front.</p>
+          </li>
+          <li>
+            <span class="rule-dot rule-dot--stack"></span>
+            <p><strong>Stack · LIFO</strong><br />P3 is heavy (2× weight). PUSH P3 onto the stack while the others walk, then POP them out.</p>
+          </li>
+          <li>
+            <span class="rule-dot rule-dot--health"></span>
+            <p><strong>Bridge · health</strong><br />A normal crossing costs 5% health. The heavy one costs 50%.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============================= GAME ============================= -->
+    <section id="gameScreen" class="screen screen--game is-hidden">
+
+      <header class="hud">
+        <div class="hud__brand">
+          <div class="hud__logo">CM</div>
+          <div class="hud__titles">
+            <h2>Cross Me</h2>
+            <p>Bridge Crossing Challenge</p>
+          </div>
+        </div>
+
+        <div class="health" id="healthBox">
+          <div class="health__label">
+            <span>Bridge health</span>
+            <strong id="healthValue">100%</strong>
+          </div>
+          <div class="health__track">
+            <div class="health__fill" id="healthFill"></div>
+          </div>
+        </div>
+
+        <div class="scores">
+          <div class="score"><span>Score</span><strong id="scoreValue">0</strong></div>
+          <div class="score score--bonus"><span>Bonus</span><strong id="bonusValue">0</strong></div>
+          <div class="score score--crossed"><span>Crossings</span><strong id="crossedValue">0 / 7</strong></div>
+        </div>
+      </header>
+
+      <div class="board">
+
+        <!-- Queue visualisation -->
+        <aside class="panel panel--queue">
+          <div class="panel__head">
+            <h3>Queue</h3>
+            <span class="pill pill--fifo">FIFO</span>
+          </div>
+          <p class="panel__note">First in, first out — the person at the front leaves next.</p>
+          <div class="queue" id="queueList"></div>
+          <div class="panel__foot">
+            <span class="tag tag--front">FRONT</span>
+            <span class="panel__foot-note">DEQUEUE from here</span>
+            <span class="tag tag--rear">REAR</span>
+          </div>
+        </aside>
+
+        <!-- Bridge scene -->
+        <div class="scene" id="scene">
+          <div class="scene__sky" aria-hidden="true">
+            <span class="sun"></span>
+            <span class="cloud cloud--1"></span>
+            <span class="cloud cloud--2"></span>
+          </div>
+          <div class="scene__water" aria-hidden="true"></div>
+
+          <div class="bank bank--left">
+            <div class="bank__people" id="bankLeft"></div>
+            <div class="bank__ground"></div>
+            <span class="bank__tag">Left bank</span>
+          </div>
+
+          <div class="bridge" aria-hidden="true">
+            <span class="bridge__rope bridge__rope--top"></span>
+            <div class="bridge__deck"></div>
+            <span class="bridge__post bridge__post--left"></span>
+            <span class="bridge__post bridge__post--right"></span>
+          </div>
+
+          <div class="bank bank--right">
+            <div class="bank__people" id="bankRight"></div>
+            <div class="bank__ground"></div>
+            <span class="bank__tag">Right bank</span>
+            <div class="bank__drop" id="dropMarker" aria-hidden="true"></div>
+          </div>
+
+          <div class="walker-layer" id="walkerLayer" aria-hidden="true"></div>
+        </div>
+
+        <!-- Stack visualisation -->
+        <aside class="panel panel--stack">
+          <div class="panel__head">
+            <h3>Stack</h3>
+            <span class="pill pill--lifo">LIFO</span>
+          </div>
+          <p class="panel__note">Last in, first out — only the person on top can leave.</p>
+          <div class="tower" id="stackList"></div>
+          <div class="panel__foot">
+            <span class="tag tag--top">TOP</span>
+            <span class="panel__foot-note">PUSH ↓ &nbsp; POP ↑</span>
+          </div>
+          <div class="tray" id="tray">
+            <span class="tray__label">Popped</span>
+            <div class="tray__slot" id="traySlot"></div>
+          </div>
+        </aside>
+      </div>
+
+      <footer class="controls">
+        <div class="controls__buttons">
+          <button id="crossBtn" class="btn btn--cross" type="button">
+            <span class="btn__op">DEQUEUE</span>
+            <span class="btn__name">Cross Bridge</span>
+          </button>
+          <button id="pushBtn" class="btn btn--push" type="button">
+            <span class="btn__op">PUSH</span>
+            <span class="btn__name">Push to Stack</span>
+          </button>
+          <button id="popBtn" class="btn btn--pop" type="button">
+            <span class="btn__op">POP</span>
+            <span class="btn__name">Pop from Stack</span>
+          </button>
+          <button id="rearBtn" class="btn btn--rear" type="button">
+            <span class="btn__op">ENQUEUE</span>
+            <span class="btn__name">Move to Rear</span>
+          </button>
+        </div>
+        <div class="status">
+          <p class="status__msg" id="statusMsg" role="status" aria-live="polite"></p>
+          <p class="status__hint" id="statusHint"></p>
+        </div>
+      </footer>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="alert" aria-live="assertive"></div>
+
+  <div class="overlay is-hidden" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
+    <div class="overlay__card">
+      <div class="overlay__badge" id="overlayBadge">★</div>
+      <h2 id="overlayTitle">Congratulations!</h2>
+      <p class="overlay__text" id="overlayText"></p>
+      <dl class="results" id="results"></dl>
+      <div class="overlay__actions">
+        <button id="playAgainBtn" class="btn btn--primary" type="button">Play Again</button>
+        <button id="homeBtn" class="btn btn--ghost" type="button">Home</button>
+      </div>
+    </div>
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
